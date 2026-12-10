@@ -3,7 +3,7 @@
 <head>
   <!-- LOGAN Guard — doit être en premier -->
   <script src="/L.O.G.A.N/logan-guard.js"></script>
-  <meta name="file-version" content="Version 26.12.10.1206">
+  <meta name="file-version" content="Version 26.12.10.1208">
 
 
 
@@ -2781,7 +2781,7 @@ async function generateFiche() {
     #print-bar button:hover { background: #b5553b; }
 
     /* ══ FEUILLE A4 : marges 2 cm, la fiche est mise à l'échelle pour tenir en largeur ET en hauteur ══ */
-    @page { size: A4 portrait; margin: 0; }
+    @page { size: 210mm 297mm; margin: 0; }
     #fiche-wrap { margin-top: 60px; padding: 24px 0 48px; }
     #paper {
       width: 210mm; height: 296mm; margin: 0 auto;
@@ -2789,9 +2789,9 @@ async function generateFiche() {
       background: #fff; box-shadow: 0 4px 32px rgba(0,0,0,0.15);
       overflow: hidden;
     }
-    #sheet-box { width: 170mm; height: 256mm; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
+    #sheet-box { position: relative; width: 170mm; height: 256mm; overflow: hidden; }
     #print-area {
-      flex: none; max-width: none !important; margin: 0 !important;
+      position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none !important; margin: 0 !important;
       border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
       background: #fff; width: 800px;
     }
@@ -2849,7 +2849,7 @@ async function generateFiche() {
 <body>
   <div id="print-bar">
     <div class="bar-title">
-      <strong>${n.prenom} ${n.nom}</strong> — ${MONTHS_FR[selectedMonth-1]} ${selectedYear} · A4 portrait, marges 2 cm
+      <strong>${n.prenom} ${n.nom}</strong> — ${MONTHS_FR[selectedMonth-1]} ${selectedYear} · A4 portrait, marges 2 cm · dans la boîte d'impression : échelle 100 %, marges « Aucune »
     </div>
     <button onclick="window.print()">🖨️ Imprimer</button>
   </div>
@@ -2864,42 +2864,44 @@ async function generateFiche() {
       const box = document.getElementById('sheet-box');
       const el  = document.getElementById('print-area');
       const cells = el.querySelectorAll('.cal-cell');
-      const AW = box.clientWidth, AH = box.clientHeight;
+      const AW = box.clientWidth, AH = box.clientHeight;   // zone utile : 170 mm x 256 mm (A4 − 2 cm de marge)
       const setCell = (ch) => cells.forEach(c => c.style.setProperty('height', ch + 'px', 'important'));
-      // Ajuste largeur de mise en page + zoom ; renvoie { z, h } (h = hauteur à zoom 1)
-      function fit() {
-        let W = AW / 0.8, z = 1, h = 0;
-        for (let i = 0; i < 8; i++) {
-          el.style.zoom = 1;
-          el.style.width = W + 'px';
-          void el.offsetHeight;
-          h = el.getBoundingClientRect().height;
-          z = Math.min(AW / W, AH / h) * 0.995;
-          const W2 = AW / z;                    // élargit la mise en page pour remplir toute la largeur
-          if (Math.abs(W2 - W) < 0.5) break;
-          W = W2;
-        }
+      const measure = (W) => {
+        el.style.transform = 'none';
         el.style.width = W + 'px';
-        el.style.zoom = z;
-        return { z, h };
-      }
-      // Remplit aussi la hauteur, sans réduire le texte : largeur de mise en page figée,
-      // on agrandit seulement les lignes du calendrier avec la place restante
-      let ch = 10;
+        void el.offsetHeight;
+        return el.getBoundingClientRect().height;
+      };
+      const apply = (W, h, z) => {
+        el.style.width = W + 'px';
+        el.style.transform = 'scale(' + z + ')';
+        el.style.left = Math.max(0, (AW - W * z) / 2) + 'px';   // centrage horizontal
+        el.style.top = '0px';
+      };
+      // 1) largeur de mise en page telle que la fiche remplisse toute la largeur utile
+      let ch = 10, W = AW / 0.8, h = 0, z = 1;
       setCell(ch);
-      let r = fit();
-      const Wfix = el.style.width;
-      for (let i = 0; i < 4; i++) {
-        const spare = AH * 0.995 - r.h * r.z;
-        if (spare < 3) break;
-        ch = Math.min(22, ch + (spare / r.z / 31) * 0.97);
-        setCell(ch);
-        el.style.zoom = 1; el.style.width = Wfix; void el.offsetHeight;
-        r = { z: r.z, h: el.getBoundingClientRect().height };
-        el.style.zoom = r.z;
+      for (let i = 0; i < 8; i++) {
+        h = measure(W);
+        z = Math.min(AW / W, AH / h) * 0.995;
+        const W2 = AW / z;
+        if (Math.abs(W2 - W) < 0.5) break;
+        W = W2;
       }
-      // Sécurité : jamais de débordement
-      while (r.h * r.z > AH && ch > 8) { ch -= 0.5; setCell(ch); r = fit(); }
+      h = measure(W);
+      z = Math.min(AW / W, AH / h) * 0.995;
+      // 2) remplit la hauteur sans réduire le texte : on agrandit les lignes du calendrier
+      for (let i = 0; i < 4; i++) {
+        const spare = AH * 0.995 - h * z;
+        if (spare < 3) break;
+        ch = Math.min(22, ch + (spare / z / 31) * 0.97);
+        setCell(ch);
+        h = measure(W);
+      }
+      // 3) sécurité : jamais de débordement
+      while (h * z > AH && ch > 8) { ch -= 0.5; setCell(ch); h = measure(W); }
+      z = Math.min(z, AH / h * 0.995, AW / W);
+      apply(W, h, z);
     }
     window.addEventListener('load', fitSheet);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSheet);
