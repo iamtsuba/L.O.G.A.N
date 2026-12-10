@@ -3,7 +3,7 @@
 <head>
   <!-- LOGAN Guard — doit être en premier -->
   <script src="/L.O.G.A.N/logan-guard.js"></script>
-  <meta name="file-version" content="Version 26.12.10.1204">
+  <meta name="file-version" content="Version 26.12.10.1206">
 
 
 
@@ -2697,7 +2697,7 @@ async function generateFiche() {
         <div><strong>(D)</strong> Congés payés au mois</div>
         <div><strong>(E)</strong> Congés non payés au mois</div>
         <div><strong>(MAL)</strong> Arrêt maladie au mois (jours non payés)</div>
-        <div><strong>(F)</strong> Jours restant fin de mois</div>
+        <div><strong>(F)</strong> Jours restant fin de mois (après MAL)</div>
         <div><strong>(G)</strong> Total repas au mois</div>
         <div><strong>(H)</strong> Total entretien au mois</div>
         <div><strong>(R)</strong> Retenue arrêt maladie (heures × taux horaire)</div>
@@ -3156,8 +3156,8 @@ function computeRunningTable() {
   let restantsDebut = totalContrat;
   const rows = prevuMonths.map(pm => {
     const stats = computeMonthStats(pm.year, pm.month);
-    // F (jours restant fin de mois) = A − B − C − D (début − travaillés − fériés − CP, hors CNP)
-    const restantsFin = restantsDebut - stats.work - stats.ferie - stats.cp;
+    // F (jours restant fin de mois) = A − B − C − D − MAL (début − travaillés − fériés − CP − arrêt maladie, hors CNP)
+    const restantsFin = restantsDebut - stats.work - stats.ferie - stats.cp - (stats.mal || 0);
     const row = {
       year: pm.year,
       month: pm.month,
