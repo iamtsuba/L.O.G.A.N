@@ -3,7 +3,7 @@
 <head>
   <!-- LOGAN Guard — doit être en premier -->
   <script src="/L.O.G.A.N/logan-guard.js"></script>
-  <meta name="file-version" content="Version 26.12.10.1208">
+  <meta name="file-version" content="Version 26.12.10.1212">
 
 
 
@@ -2780,16 +2780,16 @@ async function generateFiche() {
     }
     #print-bar button:hover { background: #b5553b; }
 
-    /* ══ FEUILLE A4 : marges 2 cm, la fiche est mise à l'échelle pour tenir en largeur ET en hauteur ══ */
+    /* ══ FEUILLE A4 : marges 5 mm (côtés) / 6 mm (haut-bas), la fiche est mise à l'échelle pour tenir en largeur ET en hauteur ══ */
     @page { size: 210mm 297mm; margin: 0; }
     #fiche-wrap { margin-top: 60px; padding: 24px 0 48px; }
     #paper {
       width: 210mm; height: 296mm; margin: 0 auto;
-      padding: 20mm; box-sizing: border-box;
+      padding: 6mm 5mm; box-sizing: border-box;
       background: #fff; box-shadow: 0 4px 32px rgba(0,0,0,0.15);
       overflow: hidden;
     }
-    #sheet-box { position: relative; width: 170mm; height: 256mm; overflow: hidden; }
+    #sheet-box { position: relative; width: 200mm; height: 284mm; overflow: hidden; }
     #print-area {
       position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none !important; margin: 0 !important;
       border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
@@ -2849,7 +2849,7 @@ async function generateFiche() {
 <body>
   <div id="print-bar">
     <div class="bar-title">
-      <strong>${n.prenom} ${n.nom}</strong> — ${MONTHS_FR[selectedMonth-1]} ${selectedYear} · A4 portrait, marges 2 cm · dans la boîte d'impression : échelle 100 %, marges « Aucune »
+      <strong>${n.prenom} ${n.nom}</strong> — ${MONTHS_FR[selectedMonth-1]} ${selectedYear} · A4 portrait, marges 5 mm · dans la boîte d'impression : échelle 100 %, marges « Aucune »
     </div>
     <button onclick="window.print()">🖨️ Imprimer</button>
   </div>
@@ -2859,12 +2859,12 @@ async function generateFiche() {
     </div></div>
   </div>
   <script>
-    // Ajuste la fiche à la zone utile (A4 − 2 cm de chaque côté) : même rendu à l'écran et à l'impression
+    // Ajuste la fiche à la zone utile (A4 − marges 5 mm / 6 mm) : même rendu à l'écran et à l'impression
     function fitSheet() {
       const box = document.getElementById('sheet-box');
       const el  = document.getElementById('print-area');
       const cells = el.querySelectorAll('.cal-cell');
-      const AW = box.clientWidth, AH = box.clientHeight;   // zone utile : 170 mm x 256 mm (A4 − 2 cm de marge)
+      const AW = box.clientWidth, AH = box.clientHeight;   // zone utile : 200 mm x 284 mm (A4 − marges 5 mm / 6 mm)
       const setCell = (ch) => cells.forEach(c => c.style.setProperty('height', ch + 'px', 'important'));
       const measure = (W) => {
         el.style.transform = 'none';
