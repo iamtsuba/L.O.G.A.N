@@ -3,7 +3,7 @@
 <head>
   <!-- LOGAN Guard — doit être en premier -->
   <script src="/L.O.G.A.N/logan-guard.js"></script>
-  <meta name="file-version" content="Version 26.12.10.1159">
+  <meta name="file-version" content="Version 26.12.10.1204">
 
 
 
@@ -2780,71 +2780,130 @@ async function generateFiche() {
     }
     #print-bar button:hover { background: #b5553b; }
 
-    /* ── Fiche centrée ── */
-    #fiche-wrap {
-      margin-top: 60px;
-      display: flex; justify-content: center;
-      padding: 24px 0 48px;
+    /* ══ FEUILLE A4 : marges 2 cm, la fiche est mise à l'échelle pour tenir en largeur ET en hauteur ══ */
+    @page { size: A4 portrait; margin: 0; }
+    #fiche-wrap { margin-top: 60px; padding: 24px 0 48px; }
+    #paper {
+      width: 210mm; height: 296mm; margin: 0 auto;
+      padding: 20mm; box-sizing: border-box;
+      background: #fff; box-shadow: 0 4px 32px rgba(0,0,0,0.15);
+      overflow: hidden;
     }
+    #sheet-box { width: 170mm; height: 256mm; overflow: hidden; display: flex; justify-content: center; align-items: flex-start; }
     #print-area {
-      width: 794px;
-      background: white;
-      box-shadow: 0 4px 32px rgba(0,0,0,0.15);
+      flex: none; max-width: none !important; margin: 0 !important;
+      border-radius: 0 !important; box-shadow: none !important; overflow: visible !important;
+      background: #fff; width: 800px;
     }
+    /* En-tête compact : bandeau nounou intégré */
+    #print-area .fiche-nanny-bar { display: none !important; }
+    #print-area .fiche-header {
+      display: grid !important; grid-template-columns: 1fr auto 1fr !important;
+      align-items: center !important; gap: 14px !important; padding: 10px 18px !important;
+    }
+    #print-area .fiche-header-nanny-print {
+      display: block !important; text-align: center;
+      border-left: 1px solid rgba(255,255,255,0.2); border-right: 1px solid rgba(255,255,255,0.2);
+      padding: 0 16px;
+    }
+    #print-area .fiche-employer { font-size: 10px !important; margin-bottom: 1px !important; }
+    #print-area .fiche-employer-name { font-size: 16px !important; }
+    #print-area .fiche-title { font-size: 9px !important; letter-spacing: 2px !important; }
+    #print-area .fiche-period { font-size: 20px !important; margin-top: 0 !important; }
+    #print-area .fiche-title-block { text-align: right; }
+    #print-area .fiche-section { padding: 6px 18px !important; }
+    #print-area .fiche-section-title { font-size: 8px !important; margin-bottom: 4px !important; letter-spacing: 1.5px !important; }
+    #print-area .fiche-recap-table { font-size: 10px !important; }
+    #print-area .fiche-recap-table thead th { padding: 3px 6px !important; font-size: 8px !important; }
+    #print-area .fiche-recap-table tbody th { padding: 2px 8px !important; font-size: 10px !important; }
+    #print-area .fiche-recap-table tbody td { padding: 2px 4px !important; font-size: 10px !important; }
+    #print-area .fiche-recap-table tr.row-spacer td { padding: 1px !important; }
+    #print-area .fiche-recap-table tr.row-highlight td { font-size: 11px !important; }
+    #print-area .fiche-total-bar { padding: 6px 18px !important; }
+    #print-area .fiche-total-label { font-size: 11px !important; }
+    #print-area .fiche-total-amount { font-size: 22px !important; }
+    #print-area .fiche-total-bar > div:first-child > div:last-child { font-size: 9px !important; margin-top: 0 !important; }
+    #print-area .recap-section { padding: 6px 18px !important; }
+    #print-area .recap-section > div[style*="font-size:10px"] { font-size: 9px !important; margin-bottom: 3px !important; }
+    #print-area .fiche-cal-color-legend { font-size: 9px !important; gap: 10px !important; margin-bottom: 3px !important; }
+    #print-area .fiche-cal-color-legend .dot { width: 8px !important; height: 8px !important; }
+    #print-area .fiche-grand-table { border-spacing: 1px !important; }
+    #print-area .fiche-grand-table thead th { font-size: 8px !important; padding: 2px 1px !important; }
+    #print-area .fiche-grand-table .cal-row th { font-size: 8px !important; }
+    #print-area .fiche-grand-table .cal-cell { height: 11px !important; font-size: 7px !important; }
+    #print-area .fiche-grand-table .data-row th.data-label { font-size: 9px !important; padding: 1px !important; }
+    #print-area .fiche-grand-table .data-row td { font-size: 9px !important; padding: 2px 1px !important; white-space: nowrap; overflow: visible; }
+    #print-area .fiche-grand-table .data-row.d-highlight td { font-size: 9.5px !important; }
+    #print-area .fiche-letter-legend { font-size: 8.5px !important; gap: 1px 12px !important; margin-top: 4px !important; }
+    #print-area .fiche-footer { padding: 4px 18px !important; font-size: 8.5px !important; }
 
-    /* ── À l'impression : zoom appliqué par fitAndPrint reflow le contenu ── */
     @media print {
-      @page { size: A4 portrait; margin: 0; }
-      html, body { background: white !important; margin: 0 !important; padding: 0 !important; }
+      html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; }
       #print-bar { display: none !important; }
-      #fiche-wrap { margin: 0 !important; padding: 0 !important; display: block !important; }
-      #print-area {
-        box-shadow: none !important;
-        margin: 0 !important;
-        width: 794px !important;
-      }
+      #fiche-wrap { margin: 0 !important; padding: 0 !important; }
+      #paper { box-shadow: none !important; margin: 0 !important; page-break-after: avoid; break-after: avoid; }
+      #print-area, #print-area * { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <div id="print-bar">
     <div class="bar-title">
-      <strong>${n.prenom} ${n.nom}</strong> — ${MONTHS_FR[selectedMonth-1]} ${selectedYear}
+      <strong>${n.prenom} ${n.nom}</strong> — ${MONTHS_FR[selectedMonth-1]} ${selectedYear} · A4 portrait, marges 2 cm
     </div>
-    <button onclick="fitAndPrint()">🖨️ Imprimer</button>
+    <button onclick="window.print()">🖨️ Imprimer</button>
   </div>
   <div id="fiche-wrap">
-    <div id="print-area">${ficheHTML}</div>
+    <div id="paper"><div id="sheet-box">
+      <div id="print-area">${ficheHTML}</div>
+    </div></div>
   </div>
   <script>
-    function fitAndPrint() {
-      const el = document.getElementById('print-area');
-      const wrap = document.getElementById('fiche-wrap');
-      const A4_H = 1123, A4_W = 794; // A4 à 96dpi
-
-      // Reset, largeur A4 fixe
-      wrap.style.display = 'block';
-      el.style.zoom = '1';
-      el.style.transform = 'none';
-      el.style.width = A4_W + 'px';
-      el.style.height = 'auto';
-      el.style.overflow = 'visible';
-
-      void el.offsetHeight;
-      const h = el.getBoundingClientRect().height;
-
-      // zoom reflow le contenu réellement (contrairement à transform)
-      const zoom = A4_H / h;
-      el.style.zoom = zoom;
-
-      setTimeout(() => {
-        window.print();
-        setTimeout(() => {
-          el.style.zoom = '1';
-          wrap.style.display = 'flex';
-        }, 600);
-      }, 250);
+    // Ajuste la fiche à la zone utile (A4 − 2 cm de chaque côté) : même rendu à l'écran et à l'impression
+    function fitSheet() {
+      const box = document.getElementById('sheet-box');
+      const el  = document.getElementById('print-area');
+      const cells = el.querySelectorAll('.cal-cell');
+      const AW = box.clientWidth, AH = box.clientHeight;
+      const setCell = (ch) => cells.forEach(c => c.style.setProperty('height', ch + 'px', 'important'));
+      // Ajuste largeur de mise en page + zoom ; renvoie { z, h } (h = hauteur à zoom 1)
+      function fit() {
+        let W = AW / 0.8, z = 1, h = 0;
+        for (let i = 0; i < 8; i++) {
+          el.style.zoom = 1;
+          el.style.width = W + 'px';
+          void el.offsetHeight;
+          h = el.getBoundingClientRect().height;
+          z = Math.min(AW / W, AH / h) * 0.995;
+          const W2 = AW / z;                    // élargit la mise en page pour remplir toute la largeur
+          if (Math.abs(W2 - W) < 0.5) break;
+          W = W2;
+        }
+        el.style.width = W + 'px';
+        el.style.zoom = z;
+        return { z, h };
+      }
+      // Remplit aussi la hauteur, sans réduire le texte : largeur de mise en page figée,
+      // on agrandit seulement les lignes du calendrier avec la place restante
+      let ch = 10;
+      setCell(ch);
+      let r = fit();
+      const Wfix = el.style.width;
+      for (let i = 0; i < 4; i++) {
+        const spare = AH * 0.995 - r.h * r.z;
+        if (spare < 3) break;
+        ch = Math.min(22, ch + (spare / r.z / 31) * 0.97);
+        setCell(ch);
+        el.style.zoom = 1; el.style.width = Wfix; void el.offsetHeight;
+        r = { z: r.z, h: el.getBoundingClientRect().height };
+        el.style.zoom = r.z;
+      }
+      // Sécurité : jamais de débordement
+      while (r.h * r.z > AH && ch > 8) { ch -= 0.5; setCell(ch); r = fit(); }
     }
+    window.addEventListener('load', fitSheet);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSheet);
+    window.addEventListener('beforeprint', fitSheet);
   <\/script>
 <\/body>
 <\/html>`);
